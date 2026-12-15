@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Cite the relevant manuscript by title, author and edition. Cite the repository version separately when using the accompanying software."
+title: "Improved Bounds for the Prophet Secretary Problem"
+authors:
+  - name: "Lemmarc"
+type: software
+version: "1.0.0"
+license: Apache-2.0
+repository-code: "https://github.com/lemmarc/prophet-secretary"
+keywords:
+  - prophet secretary
+  - optimal stopping
+  - random order
+  - computer-assisted proof
+abstract: "Verification software for the single-choice Prophet Secretary bounds. Apache-2.0 applies to original code. See LICENSING.md for the research grant and exclusions."
+preferred-citation:
+  type: unpublished
+  title: "Improved Bounds for the Prophet Secretary Problem"
+  version: "1.0.0"
+  authors:
+    - name: "Lemmarc"
+  year: 2026
+  license: CC-BY-4.0
+  notes: "Preprint, Version 1.0.0 — December 15, 2026. See LICENSING.md for scope and third-party notices."

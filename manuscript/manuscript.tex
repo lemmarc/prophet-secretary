@@ -1,0 +1,600 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.12in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black,
+pdftitle={Improved Bounds for the Prophet Secretary Problem},pdfauthor={Lemmarc},pdfsubject={Single-choice Prophet Secretary}]{hyperref}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\file}[1]{\texttt{#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\title{Improved Bounds for the\\Prophet Secretary Problem}
+\author{Lemmarc}
+\date{Version 1.0.0 --- December 15, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A decision maker sees independent offers in random order and may accept
+one. We bound the worst-case ratio of the optimal expected reward to
+the expected maximum when the laws are known and identities are visible.
+We prove \(0.7221\le\alpha^\star<0.7226354\).
+For finite supports we assign each possible offer a final interval of
+acceptance. Its target selection probability is proportional to its
+conditional probability of winning offline. We reduce feasibility to
+the duration of a single curve and exclude excessive duration by eleven
+certified inequalities. Approximation extends the guarantee to integrable laws.
+For the upper bound we evaluate optimal stopping
+on a finite instance with a sure offer and fifty million independent
+competitors. Both proofs use directed arithmetic. We supply the analytic
+estimates, rational inputs and programs for reproducing the computations.
+\end{abstract}
+
+\section{Introduction}
+A sure offer illustrates the difficulty of random order. Taking it
+sacrifices the chance of a better reward. Rejecting it can leave only
+zeros. The time of its arrival determines how many opportunities remain,
+and observing its identity can change the value of waiting. An upper
+bound must account for this information even if a policy proving a lower
+bound can ignore much of it.
+
+\paragraph{Model.}
+For each integer \(n\ge1\), let \(X_1,\ldots,X_n\) be independent
+nonnegative integrable random variables with known laws. An independent
+uniform permutation gives the order of arrival. At each step the chooser
+observes the current label and reward, including a zero, and may use the
+entire observed history and private independent randomness. Acceptance is
+irrevocable and ends the process. Rejected offers are lost. The payoff
+is the accepted reward or zero if none is accepted. The chooser has no
+control over the order, no future information and no other payments.
+Write \(V\) for the supremum of expected payoffs of these rules and set
+\[
+ P=\E\max_{1\le i\le n}X_i,\qquad
+ \alpha^\star=\inf_{\substack{\text{all such finite lists}\\ P>0}}V/P .
+\]
+
+\begin{theorem}\label{main}
+Every such list satisfies \(V\ge(7221/10000)P\), including when \(P=0\).
+There exists a finite list with \(P>0\) and \(V<(7226354/10^7)P\).
+Consequently
+\[
+ \boxed{0.7221\le\alpha^\star<0.7226354}.
+\]
+\end{theorem}
+
+\paragraph{Proof strategy.}
+On a finite reward table, each label competes against all the other
+labels for a part of the last unit of time. The selection equation for
+one label involves only the survival probabilities of the others.
+We first solve these simultaneous equations on a longer interval.
+The problem is then to prove that the resulting windows fit. The main
+difficulty is that estimates at different times must describe the
+\emph{same} solution. We use convexity to pass information between
+times and a common error function to pass information between ranks.
+The upper bound uses a separate instance and a two-state recursion.
+
+\paragraph{Related work.}
+Result numbers refer to the linked manuscripts.
+Esfandiari, Hajiaghayi, Liaghat and Monemizadeh introduced Prophet
+Secretary and obtained the \(1-1/e\) benchmark \cite[Theorem 1]{ehlm}.
+Azar, Chiplunkar and Kaplan surpassed it \cite{ack}.
+Blind strategies, based on quantiles of the maximum, led to \(0.669\)
+\cite[Theorem 1.1]{csz}. Harb used Poissonization and sharding to
+obtain \(0.6724\) \cite[Theorem 1.3]{harb}. Chen, Huang, Li and Tang
+proved \(0.688\) using activation rules that give special treatment
+to a large item \cite[Theorem 1]{chlt}. Our window rule is a
+time-dependent activation rule. The argument below concerns the
+simultaneous calibration of those windows and a bound on their duration.
+
+Two recent preprints need only the mean of the maximum as distributional
+input. Feng, Jin, Wu and Xiang obtain \(0.6902\) with a decreasing
+threshold \cite[Theorem 1.2]{feng}. Li's revised analysis
+\cite[Theorem 5.3]{li} gives a ratio above \(0.7000149\) on positive
+benchmarks using a running-maximum test in the first phase and a
+rational computation. These rules are available with known laws.
+The upper bound in \cite[Proposition 7.1]{li} applies to that specific rule and does not bound \(V\).
+
+Bubna and Chiplunkar give an upper bound of \(0.7254\) for random
+order even with visible identities \cite[Theorem 3]{bc}. Giambartolomei, Mallmann-Trenn and Saona
+\cite[Definition 1.1 and Theorem 1.1]{gms} analyze a sure offer with
+independent identically distributed competitors, each with one
+intermediate level, a rare high outcome and zero. Their limiting
+comparison gives a bound below \(0.7235\).
+
+The unrefereed Evidence Press release \cite[Theorem 1]{ep} proves
+\(\alpha^\star<0.722637\) with a sure offer, \(250\,000\) competitors
+and 32 intermediate levels. We use the same construction principle
+and the same distinction between a pending and a passed sure offer.
+Our different law has 192 intermediate levels and we round the full
+finite recursion outwards. The improvement concerns the certified
+endpoint. The exact constant remains open. The lower guarantee \(0.72263\) in \cite[Theorem 2]{ep}
+concerns a one-sure-offer Poisson model and its specified rare-offer
+limit. The numerical prediction in \cite[Conjecture 8]{ep} does
+not establish a bound. Neither comparison enters our proofs.
+
+\paragraph{How to read the proof.}
+Sections~\ref{windows}--\ref{fit} prove the lower bound and
+Section~\ref{upper} proves the upper bound. The files in \file{proofs/}
+form part of the proof. We state their estimates where used and give
+the corresponding file names. The supplement's \file{THEOREM.md}
+uses the same path and gives the exact intermediate fractions.
+Section~\ref{check} describes the finite checks.
+
+\section{Calibration on an auxiliary interval}\label{windows}
+Set \(g=7221/10000\). For now all laws have finite support and we
+omit null atoms. Designate a winner at the positive maximum, breaking
+ties by least label. If all rewards vanish there is no winner. Put
+\[
+ w_i(y)=\Pr(i\text{ wins}\mid X_i=y),\qquad W_i=w_i(X_i).
+\]
+In particular \(w_i(0)=0\) when zero is present. The targets
+\(g w_i(y)\) have the useful property
+\(\sum_i\E[X_i g W_i]=gP\). We seek a length \(L_i(y)\) for which
+the first offer arriving with remaining time less than its length
+selects this atom with precisely that conditional probability.
+
+\begin{lemma}\label{cal}
+On an auxiliary interval there are nonnegative lengths satisfying
+\[
+ s_i(r)=1-\E(L_i(X_i)-r)_+,\quad S=\prod_i s_i,\quad
+ A_i(r)=\int_0^r \frac{S(t)}{s_i(t)}\,dt,\quad
+ A_i(L_i(y))=g w_i(y),
+\]
+with \(s_i\ge S\ge1-g\).
+\end{lemma}
+\begin{proof}
+Let \(\epsilon=(1-g)/2\), \(B=1+g\epsilon^{1-n}\). On \([0,B]\)
+start with lengths zero. At each iteration truncate each \(s_i\)
+from below at \(\epsilon\), compute \(S,A_i\) with these truncated
+values and simultaneously replace \(L_i(y)\) by \(A_i^{-1}(g w_i(y))\).
+The product excluding \(i\) is at least \(\epsilon^{n-1}\), so each new
+length is at most \(B-1\). Lengthening any windows weakly decreases
+each such product. Thus the iterations increase to a limit. Finiteness
+of the table and the Lipschitz property of the positive part give
+uniform convergence of the primitives, so the equations hold there
+with truncation.
+
+Each truncated survival is nondecreasing and absolutely continuous
+with derivative at most \(\Pr(L_i(X_i)>r)\) almost everywhere.
+Since \(S(B)=1\), integration of the product derivative gives
+\[
+ 1-S(0)\le\sum_i\E\int_0^{L_i(X_i)} S(t)/s_i(t)\,dt
+ =g\sum_i\E W_i\le g .
+\]
+Hence \(s_i\ge S\ge1-g>\epsilon\) and truncation is inactive.
+\end{proof}
+
+\subsection{The duration to be bounded}
+Change coordinates to \(z(r)=g^{-1}\int_0^r S(t)\,dt\). The last
+unit of the auxiliary interval has \(S=1\), so this coordinate
+reaches 1. Write functions in the new coordinate and put
+\[
+ u_i=A_i/g,\quad H=\sum_i\E(W_i-u_i)_+,\quad G=g/S.
+\]
+Differentiation almost everywhere gives
+\[
+ u_i'=1/s_i,\quad s_i'=G\Pr(W_i>u_i),\quad
+ S'=-gH',\quad S=1-gH .
+\]
+The last identity follows at the terminal endpoint and hence throughout
+by absolute continuity. Strict tails handle crossings of atoms.
+Each \(u_i\) is increasing, concave and at least \(z\). Thus \(H\)
+is convex and nonincreasing, with \(H(0)\le1,\ H(1)=0\). In turn
+\(G=(1/g-H)^{-1}\) is convex and nonincreasing, and \(zG(z)\) is
+increasing since \(H-zH'\le H(0)\) wherever differentiable.
+Every length ends where \(u_i=w_i(y)\le1\), hence is at most
+\[
+ I=\int_0^1 G(z)\,dz .
+\]
+So far we have used no assumption that these lengths fit a unit
+interval. We next suppose \(I\ge1\) and derive a contradiction.
+
+\section{From duration to a weighted inequality}
+\subsection{Initial bounds at the knots}
+We use three tables of upper bounds for \(H(j/160)\), \(1\le j<160\),
+with endpoint bounds 1 and 0. The entries are the fourth fields in
+\file{shape.rows}, \file{first.rows} and \file{second.rows} in units
+of \(10^{-7}\). We outline the reduction in \file{rows.md} because the
+number of labels is unbounded.
+
+At fixed \(z\) put \(p_i=\Pr(W_i>u_i)\),
+\(v_i=\E[W_i\one_{\{W_i>u_i\}}]\) and \(h_i=v_i-u_i p_i\).
+For any subset \(J\),
+\[
+ \sum_{i\in J}v_i\le1-\prod_{i\in J}(1-p_i).
+\]
+The disjoint events of winning while active are contained in the
+union of the independent active events. Given \(H(z)\ge a\),
+the survival estimates in Sections 1--3 of \file{rows.md} bound
+\(h_i-\rho z h'_{i,+}\) by a convex nonincreasing function of
+\(p_i\) at fixed \(v_i>0\). Here \(0\le\rho<1\) denotes the row parameter
+called \(q\) in its equation (6). Inactive labels contribute zero.
+
+When \(\sum v_i<1\), the subset bounds give lower bounds
+\(-\log(1-\sum_{i\in J}v_i)\) on subset sums of \(-\log(1-p_i)\).
+Infinite coordinates can be reduced to the full-set lower bound.
+For any nonnegative linear functional, sorting coefficients in
+decreasing order gives a minimizer by saturating the successive
+prefix bounds. The probabilities are \(v_i/R_i\), where
+\(R_i=1-\sum_{j<i}v_j\) in that order. Separation gives the convex
+hull of these log-coordinate vectors plus the nonnegative orthant.
+The charge remains convex and nonincreasing in log coordinates,
+so some ordering suffices for an upper bound. At total mass one a
+label with \(p_i=1\) exists and can be put last, leaving the strict
+case for the rest.
+
+A common uniform shift followed by flooring rounds partition endpoints
+at resolution \(1/N\) while preserving lengths in expectation. A
+positive rounded length requires at most two adjacent mass bins.
+A dynamic program bounds the rounded sum and hence the original
+sum without any label cutoff. If this bound is \(E_j\), the forward
+secant at \(z=j/160\) gives
+\[
+ H(z)\le\frac{E_j+\rho j H((j+1)/160)}{1+\rho j}
+ \qquad\text{when } H(z)\ge a .
+\]
+Take the maximum with \(a\) and cap at \(1-z\), using the tighter first-table cap for the second computation.
+Sections 4--5 and the subsequent arithmetic and secant arguments
+of \file{rows.md} give the precise recurrence, including the
+use of the first table to refine the second. The shape and first
+computations use \(N=3072\), the second \(4096\). Their respective
+coefficients \(0.7137,0.7204,0.7205\) relax specific estimates.
+The path parameter remains \(g\). The shape table supports the
+increment comparison. The second initializes the successive bounds.
+
+\subsection{One deficit for all ranks}
+At each stage interpolate the current knot bounds by chords.
+Convexity bounds \(H\) from above. On each fine clock cell use this
+bound at its left endpoint and round the reciprocal in
+\((1/g-H)^{-1}\) upwards. Since \(G\) decreases this gives \(U\ge G\).
+Define
+\[
+ E=1/g-1/U,\qquad \delta=U-G,\qquad
+ 0\le\int_0^1\delta\le\int_0^1 U-1\le\Delta ,
+\]
+where \(\Delta\) rounds the budget upwards. A low proposed value
+of \(G\) constrains adjacent intervals. Concavity of \(1/G\) bounds
+\(G\) above by the reciprocal of the chord of \(1/G\).
+For endpoint values of \(G\) with sum \(s\) and difference \(d\),
+the mean of this upper bound is at most
+\[
+ s/2-d^2/(3s)-d^4/(15s^3)-d^6/(35s^5).
+\]
+Integrate the reciprocal affine function and drop negative terms
+in the even-power expansion. Forced deficit on two intervals with
+disjoint interiors exceeding \(\int U-1\) excludes the trial.
+Monotonicity propagates lower bounds to the left.
+
+Let \(W\) be a nonnegative step weight, distinct from the random
+scores \(W_i\). For a pulse \(A=h\one_{[l,r)}\) with \(h\ge0\) and \(0<l<r<1\), put
+\[
+ C=WG+A,\qquad C_0=WU+A,\qquad F(x)=\int_0^x C_0(z)\,dz .
+\]
+We require the prefix inequality
+\(2\int_0^x zC(z)\,dz\ge x^2 C(x)\) almost everywhere and likewise
+for \(C_0\). Off the pulse the test for \(W\) and monotonicity of
+\(G\) suffice for \(C\). On raised cells compare the earlier lower
+integral with the current upper value. Within each cell the weight
+is nonincreasing. The clock and prefix tests in \file{rectangles.md}
+specify the construction and rounding.
+
+\subsection{Charging a rank interval}
+Traverse positive atoms in decreasing reward order, using winner
+priority for ties. Fill each atom continuously, splitting its mass
+by an independent uniform variable for this accounting. For the current
+label let \(p\) be the mass already filled on that label. Its earlier
+scores are at least the current score \(w\). The probability that the
+other labels miss their filled slots is \(w\). The probability \(R\)
+that all labels miss thus satisfies
+\[
+ R=(1-p)w,\qquad -dR=w\,dp .
+\]
+The intervals are disjoint except at endpoints. Write
+\(\mathcal R\subseteq[0,1]\) for their union, integrating with
+positive Lebesgue measure \(dR\). Scores zero consume no rank.
+
+Hold the actual \(G\) fixed. For one label's partial positive score
+law \(\nu\), solve
+\[
+ u'=1/s,\quad s'=G\nu((u,1]),\quad u(0)=0,\quad s(1)=1 .
+\]
+The functional \(\mathcal J_C(\nu)=
+\int_0^1 C(z)\int(t-u(z))_+\,d\nu(t)\,dz\) agrees at the full law
+with that label's contribution to \(\int CH\).
+For \(w>0\) define
+\[
+ d(x)=(w-R)G(wx),\qquad
+ h_c(x)=\left(1-\int_x^\ell d(t)\,dt\right)^{-1},\qquad
+ \int_0^\ell h_c(x)\,dx=1
+\]
+with positive denominator. Put \(j=\int_0^\ell h_c^2\),
+\(\beta=(w-R)G(w\ell)\) and \(b_c=(1+\beta)/(1+\beta j)\).
+Define the signed density and nominal charge
+\[
+ q(z)=
+ \begin{cases}
+ 1-b_c\int_0^{z/w} h_c(x)^2\,dx & 0\le z<w\ell,\\
+ 0 & z\ge w\ell ,
+ \end{cases}
+ \qquad Q=\int_0^1 C_0(z)q(z)\,dz .
+\]
+Equivalently, for \(f(x)=F(wx)\),
+\(Q=f(\ell)-b_c\int_0^\ell h_c^2(f(\ell)-f(x))\,dx\).
+
+\begin{lemma}[Increment comparison]\label{inc}
+For \(0\le k\le(\operatorname{ess\,inf} C)/12\) and \(0\le a\le1\),
+\[
+ \int_0^1 CH\le
+ \int_{\mathcal R}\left(\int_0^1 C(z)q(z)\,dz+B_s\right)dR,
+ \qquad B_s=k(2R-w)(a-w)_+ .
+\]
+\end{lemma}
+\begin{proof}
+Equations (1)--(3) of \file{increments.md}, with its extension to
+prefix weights, bound the derivative of \(\mathcal J_C\) per unit
+rank by the derivative obtained by placing all earlier own mass
+at \(w\). The proof there differentiates the boundary system, compares
+the adjoint at the crossing and bounds the remaining movement by two
+moment comparisons. Section 5 there supplies the finite checks using
+\file{shape.py}. Substitution \(z=wx\) in its equation (2) sends the
+crossing to \(w\ell\) and the squared reciprocal integral to \(wj\).
+Interchanging the two integrals gives \(\int Cq\).
+
+The section \emph{A loss before sensitivity} retains a deduction per
+own mass pair \(s<p\) of at least \(k w(p)^2(w(s)-w(p))\), with the
+decreasing score quantile extended by zero. This dominates
+\(D(w(s))-D(w(p))\) for \(D(t)=-kt^2(a-t)_+\). Integrating on the
+triangle gives a deduction of at least
+\(\int_0^1(1-2p)D(w(p))\,dp\). Zero-score pairs are included before
+this integration. Subtracting and dividing by \(w\) where positive
+yields \(B_s\), with both signs retained. Integrate along each atom
+from the empty law to the full law and sum over labels.
+\end{proof}
+
+Since \(UE-GH=\delta/g\) and \(C_0-C=W\delta\), the lemma and
+Jensen's inequality on the pulse imply
+\begin{align}
+ \int_0^1 WUE+h(r-l)H((l+r)/2)
+ &\le \int_{\mathcal R}(Q+B_s)\,dR \notag\\
+ &\quad+\int_0^1\delta(z)W(z)
+ \left[\frac1g-\int_{\mathcal R} q(z)\,dR\right]dz .\label{key}
+\end{align}
+Here \(q\) depends on the current rank and its score. Unused ranks
+still contribute the full \(W/g\) coefficient of the deficit. The
+signed density is needed on its entire support.
+
+\section{The finite contradiction and the policy}\label{fit}
+Divide the rank axis into \(8192\) equal strips, the score axis into
+\(16384\) equal bins and the \(z\)-axis into \(2^{17}\) clock cells.
+Group the latter into \(J\) equal columns. Write
+\(\lambda_t=\int_{\text{column }t}\delta/\Delta\) for \(0\le t<J\).
+The computed allowances are positive. These weights sum to at most
+one and are common to every rank.
+
+\paragraph{Local estimates.}
+For rank strip \([r_0,r_1]\) and score interval \([v_0,v]\) meeting
+\(0<w\le1,\ R\le w\), put \(b=(v_0-r_1)_+\), \(b^+=v-r_0\).
+Monotonicity of \(G\) and of \(zG(z)\) gives
+\[
+ bG(vx)\le (w-R)G(wx)\le b^+U(vx).
+\]
+The upper estimate uses \((w-R)/w\le b^+/v\), with \(x=0\)
+handled directly. The argument in \file{rectangles.md} bounds the
+crossings and second moments by comparison with a common dominating
+drift. It first raises the endpoint parameter \(\beta\) to a box
+upper bound, allowing a certified deduction for that increase.
+At fixed raised parameter it compares scores and drifts.
+The change between \(bG(vx)\) and \(bU(vx)\) is controlled by
+\file{remainder.md}, which expands the difference of the two charges,
+bounds the signed quadratic remainder and prices the displacement
+of the crossing. Its crossing and moment hypotheses come from the
+initial comparison in \file{rectangles.md}. The original signed
+density has a separate lower bound, including where its support
+is uncertain.
+
+\paragraph{Summing the prices.}
+More precisely, the aggregation argument there bounds a used rank's
+contribution to the right of \eqref{key} by
+\(B+D+\sum_t\lambda_t X_t\). Here \(B\) bounds the nominal charge
+with displacement and pair term, \(D\) is a nonnegative correction
+for the endpoint estimate, and \(X_t\) includes the column's change
+in charge and deficit cost less the endpoint saving. The column-zero
+test ensures \(X_0\ge0\). For an unused rank the only cost is bounded
+in column \(t\) by \(\Delta\sup_{z\in I_t}W(z)/g\), where \(I_t\) is that column. Thus adding missing weight to column zero gives
+a probability vector \(\widehat\lambda\) valid for all ranks.
+
+Let \(P_{it}\) bound the resulting column price \(B+D+X_t\) for all
+feasible scores in strip \(i\), including the alternative unused cost.
+The complete grid has \(\sum_{i=0}^{8191}2(8192-i)=67\,117\,056\)
+elementary units. The solver can discard an interval only when its
+whole vector is dominated. The common weights give the upper bound
+\[
+ \sum_t\widehat\lambda_t\,\frac1{8192}\sum_i P_{it}
+ \ \le\ \max_t\frac1{8192}\sum_i P_{it}.
+\]
+The order of these operations retains the common deficit.
+Round the right side up to the \emph{bill} and bound \(\int WUE\)
+from below by the \emph{availability}, using the clock construction
+in \file{rectangles.md}. Hence
+\[
+ h(r-l)H((l+r)/2)\le\mathrm{bill}-\mathrm{availability}.
+\]
+
+\begin{table}[ht]
+\centering
+\caption{Certified comparisons. Amounts are integers in units of
+\(2^{-25}\). The knot column is \(160(l+r)/2\). The final pulse
+vanishes.}\label{stages}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+Step & Bill & Availability & Knot & Upper bound on \(H\)\\
+\midrule
+1 & 18534869 & 18346881 & 70 & 6015616/28185723 \\
+2 & 18509566 & 18356823 & 80 & 2443888/15560867 \\
+3 & 18332124 & 17970718 & 60 & 23129984/79859549 \\
+4 & 18343943 & 18231058 & 90 & 3612320/30198987 \\
+5 & 18776924 & 18127486 & 20 & 5195504/7298089 \\
+6 & 18267128 & 18149810 & 70 & 625696/3131747 \\
+7 & 18381545 & 17955128 & 50 & 4548448/11911823 \\
+8 & 18780461 & 17980580 & 30 & 4266032/7214203 \\
+9 & 18166443 & 18102178 & 100 & 4112960/48318381 \\
+10 & 18239314 & 18138103 & 80 & 809688/5452595 \\
+11 & 18138621 & 18140633 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The first ten stages use \(J=512\) and 288 integration panels, the
+last \(J=1024\) and 352 panels. Each positive pulse supplies a bound
+by dividing the difference in Table~\ref{stages} by its exact area.
+At that knot keep the smaller of this and the previous bound.
+At each interior knot take the minimum over its own bound and all
+chords spanning it, rounding up to units of \(10^{-7}\). Each chord
+bounds the same convex \(H\), even if the rounded sequence itself
+fails to be convex. Proceed in order, including repeated knots.
+The last comparison requires
+\[
+ 0\le(18138621-18140633)2^{-25}=-503/8388608 ,
+\]
+which is impossible. This proves \(I<1\), subject to the certified
+computations described in Section~\ref{check}.
+
+\subsection{Realization and arbitrary laws}
+Independently sample \(n\) uniform dates in \([0,1]\), sort them and
+assign them in arrival order. Only the current date is needed for
+the decision. Equivalently, labels have independent uniform dates.
+Accept the first offer whose remaining time is strictly below
+\(L_i(X_i)\). Equality has probability zero. At remaining time \(r\),
+label \(j\) has produced no earlier qualifying mark with probability
+\(1-\E(L_j(X_j)-r)_+\). Conditional on a non-null atom \(y\) of
+label \(i\), independence and integration over its date therefore
+give selection probability
+\[
+ \int_0^{L_i(y)}\prod_{j\ne i}s_j(r)\,dr=A_i(L_i(y))=g w_i(y).
+\]
+This includes zero scores and the empty product for one label.
+Summing over labels and atoms gives \(gP\), also on all-zero tables.
+
+For integer \(m\ge1\) replace each reward by
+\(2^{-m}\lfloor2^m\min(X_i,m)\rfloor\). Run the finite policy using
+these rounded observations and collect the original reward on
+acceptance. The rounded maximum increases to the true maximum.
+Monotone convergence gives \(V\ge gP\). This passes to the limit
+only in the payoff bound and requires no convergence of the policies.
+
+\section{A finite upper witness}\label{upper}
+One label pays 1 surely. Take \(N=50\,000\,000\) further independent
+labels with a common law \(X\). For this section let \(H=10^{10}\)
+denote the highest reward. The rational data \(h_j,r_j,c\) are the
+matching entries of \file{levels}, \file{rates} and the scalar
+\file{c} in \file{certificates/law.json}. Allocate mass \(r_j/N\)
+to \(h_j\) for \(1\le j\le192\), mass \(c/(NH)\) to \(H\) and
+the balance to zero. The checks give sorted \(1<h_j<6\), nonnegative
+rates, \(c>0\) and positive remaining mass. In particular \(P\ge1\).
+
+\subsection{Optimal continuation}
+Let \(A_k\) and \(B_k\) be optimal values with \(k\) competitors
+remaining, respectively without and with the sure offer pending.
+After any unselected history the remaining order is uniform and
+the remaining laws are unchanged. Relabelling the competitors thus
+preserves the problem. The better of accepting and continuing is
+attainable and dominates any randomized decision, with either
+choice valid on ties. Set
+\[
+ T(v)=\E\max(X,v)=v+\frac1N\sum_j r_j(h_j-v)_+
+                       +\frac{c}{NH}(H-v)_+\qquad(v\ge0).
+\]
+Starting at \(A_0=0,\ B_0=1\), conditioning on the next identity
+gives
+\[
+ A_k=T(A_{k-1}),\qquad
+ B_k=\frac{\max(1,A_k)+kT(B_{k-1})}{k+1}.
+\]
+The first term in the numerator allows rejection of the sure offer.
+The recursion includes observed zeros and yields the unrestricted
+optimum \(V=B_N\).
+
+\subsection{Directed comparison}
+Use \(Q=10^{18}\) for values and \(D=10^7\) for rates.
+For integer \(v\) representing \(v/Q\), add to \(v\) the ceilings of
+\[
+ \frac{\sum_{Qh_j>v}Dr_j(Qh_j-v)}{ND},
+ \qquad \frac{Dc(HQ-v)}{NDH}.
+\]
+The numerator of the first fraction uses suffix sums of rates and
+rate-weighted heights. Round the weighted update of \(B_k\) upward
+as well. The exact \(T\) is nondecreasing, so induction gives an upper
+bound \(\overline B_N\) in reward units. The verifier checks integrality,
+input and product ranges and a \(5Q\) bound on both updated entries.
+The signed 128-bit bounds are detailed in \file{upper.md}.
+
+Between successive levels from 1 through the list to \(H\), let \(p\)
+be the probability that a competitor reaches at least the right
+endpoint. The prophet's expected value is 1 plus the sum of interval
+widths times \(1-(1-p)^N\). Round \(1-p\) upwards to the
+\(10^{-45}\) mesh and round upwards at every multiplication and
+squaring in binary powering. Nonnegativity preserves the upper
+bound on the power, giving a lower bound \(\underline P\) on
+the prophet. The remaining arithmetic is rational. The exact check
+in \file{upper.py} gives
+\[
+ V\le\overline B_N<\frac{7226354}{10^7}\underline P
+ \le\frac{7226354}{10^7}P .
+\]
+Taking the infimum proves the strict part of Theorem~\ref{main}.
+
+\section{Certification and reproducibility}\label{check}
+The supplement gives the local estimates, with programs in \file{verification/} and the inputs in
+\file{certificates/}. The dependency guide is \file{DEPENDENCIES.md}.
+
+
+\paragraph{Generation.}
+The row programs \file{rows.cpp} and \file{coupled.cpp} use
+\file{arc.hpp}. Floating-point proposals for inverse bounds require
+directed integer tests. The shape and moment checks in \file{shape.py}
+use integer and rational arithmetic. For each successive input
+\file{01.in} through \file{11.in}, \file{prices.cpp} must bound the
+whole rank and score domain. The reader \file{certify.py} checks
+moment and weight conditions, coverage counts, column sums and
+successive profiles. It cannot establish the local rectangle bounds
+from the prices alone. The digests in \file{expected.txt} test
+agreement with the generated outputs. The upper check uses
+\file{ordinary.cpp} and \file{upper.py} independently of these tables.
+
+\paragraph{Replay.}
+Following earlier development calculations, a clean standalone
+run regenerated the three prerequisite tables, checked 329 shape
+blocks and \(9\,225\) moment intervals, and matched all eleven price
+matrices and ten successor profiles. Separate postprocessing summed
+all \(50\,331\,648\) price entries and checked the updates by a
+rational convex hull computation. The strict upper check passed.
+Nine deliberate faults were rejected, covering disabled assertions,
+altered input or digest data, row order and damaged matrix output.
+These controls test error detection. They do not validate the
+underlying inequalities. The computational sources and inputs
+supplied here are unchanged from the standalone replay.
+On arm64 macOS with Apple clang 21 and CPython 3.14.10 the full
+lower computation took about 33 minutes. See \file{REPRODUCE.md}
+for commands and the scope of the shorter checks.
+
+\paragraph{Contributions and AI use.}
+Lemmarc is the issuing research initiative. Its human maintainer set
+verification and disclosure requirements and oversees release decisions.
+AI investigators developed
+the finite witness, calibration, projection and increment arguments,
+the estimates for the common deficit, and the implementations.
+OpenAI Codex adapted the computations for standalone use, integrated the
+checks and prepared the manuscript and supplement. Separate AI
+reviewers examined the mathematics and its correspondence to the
+code. AI assistance also covered reproduction, cross-checks and
+literature review. This is a computer-assisted proof. It has no
+human peer review or end-to-end proof-assistant verification.
+We invite independent mathematical scrutiny, computational
+reproduction and formal verification.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
