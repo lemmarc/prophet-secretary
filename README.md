@@ -1,5 +1,7 @@
 # Improved Bounds for the Prophet Secretary Problem
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25260926.svg)](https://doi.org/10.5281/zenodo.25260926)
+
 **Lemmarc · Repository version 1.0.0**
 
 [Read the preprint](manuscript/manuscript.pdf) · [LaTeX](manuscript/manuscript.tex) · [Bibliography](manuscript/references.bib) · [Verification files](verification/)

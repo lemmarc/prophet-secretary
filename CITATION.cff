@@ -20,5 +20,6 @@ preferred-citation:
   authors:
     - name: "Lemmarc"
   year: 2026
+  doi: "10.5281/zenodo.25260926"
   license: CC-BY-4.0
   notes: "Preprint, Version 1.0.0 — December 15, 2026. See LICENSING.md for scope and third-party notices."
