@@ -10,17 +10,23 @@
 
 External human peer review has not yet occurred.
 
+## Research Update — December 17, 2026
+
+Navneel Singhal's recent work ([arXiv:2612.26657](https://arxiv.org/abs/2612.26657)) presents an exact characterization of the optimal competitive ratio for the Prophet Secretary problem.
+
+In light of this development, Lemmarc has suspended its pursuit of the unrestricted exact constant. Version 1.0.0 remains available as a historical research publication.
+
 ## Research scope
 
 How much of the expected maximum can a chooser guarantee by accepting at most one offer? The chooser knows the laws of a finite, nonempty list of independent nonnegative integrable rewards. Labels and values are observed in a uniformly random order independent of those rewards.
 
-Write $V$ for the optimal expected online payoff and $P$ for the expected maximum. Over all such instances with $P>0$, let $\alpha^\star=\inf V/P$. We prove
+Write $V$ for the optimal expected online payoff and $P$ for the expected maximum. Over all such instances with $P>0$, let $\alpha^\star=\inf V/P$. In version 1.0.0, we proved
 
 $$
 0.7221 \le \alpha^\star < 0.7226354.
 $$
 
-The payoff guarantee also covers zero benchmarks. A single finite law gives the strict upper bound. The exact constant remains open.
+The payoff guarantee also covers zero benchmarks. A single finite law gives the strict upper bound.
 
 ## Evidence and limitations
 
